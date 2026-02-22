@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - languagevoice-data:/data
+    environment:
+      - DATA_DIR=/data
+      - LANGUAGEVOICE_SECRET=${LANGUAGEVOICE_SECRET:-}
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.chr1.com/v1}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_MODEL=${LLM_MODEL:-gemini-2.5-flash}
+      - PRELOAD_TTS=${PRELOAD_TTS:-true}
+      - PRELOAD_STT=${PRELOAD_STT:-true}
+      - PRELOAD_TTS_SIZE=${PRELOAD_TTS_SIZE:-1.7B}
+      - PRELOAD_STT_ENGINE=${PRELOAD_STT_ENGINE:-auto}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  languagevoice-data:
